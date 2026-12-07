@@ -155,6 +155,37 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
 .footer{background:#fff;border-top:1px solid #e5e5e5;margin-top:1rem}
 .footer-inner{max-width:1400px;margin:0 auto;padding:1rem;font-size:.72rem;color:#aaa}
 
+/* ── HAMBURGER MENU ── */
+.ham-btn{display:none;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid #d4c5b9;border-radius:.4rem;background:#fff;cursor:pointer;flex-shrink:0;transition:all .15s}
+.ham-btn:hover{border-color:#8b7355}
+.ham-btn svg{transition:transform .2s}
+.ham-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:500;display:none;opacity:0;transition:opacity .2s}
+.ham-overlay.open{display:block;opacity:1}
+.ham-drawer{position:fixed;top:0;right:0;width:min(320px,90vw);height:100vh;background:#fff;z-index:501;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.14);transform:translateX(100%);transition:transform .22s ease}
+.ham-drawer.open{transform:translateX(0)}
+.ham-head{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border-bottom:1px solid #e8e0d8;flex-shrink:0}
+.ham-head-title{font-size:.85rem;font-weight:700;color:#3a2e24;letter-spacing:.02em}
+.ham-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:#aaa;line-height:1;padding:.2rem}
+.ham-body{flex:1;overflow-y:auto;padding:.85rem 1rem}
+.ham-section{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:.5px solid #f0ebe5}
+.ham-section:last-child{border-bottom:none;margin-bottom:0}
+.ham-section-label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#8b7355;margin-bottom:.6rem}
+.ham-info-row{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#5a4a3a;margin-bottom:.45rem}
+.ham-info-row svg{flex-shrink:0;color:#8b7355}
+.ham-steps{display:flex;flex-direction:column;gap:.5rem}
+.ham-step{display:flex;align-items:flex-start;gap:.6rem}
+.ham-step-num{width:20px;height:20px;border-radius:50%;background:#8b7355;color:#fff;font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.05rem}
+.ham-step-text{font-size:.8rem;color:#5a4a3a;line-height:1.4}
+.ham-faq-item{margin-bottom:.5rem}
+.ham-faq-q{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:600;color:#3a2e24;cursor:pointer;padding:.45rem 0;line-height:1.3}
+.ham-faq-arrow{font-size:.6rem;flex-shrink:0;transition:transform .2s;margin-top:3px;color:#bbb}
+.ham-faq-a{font-size:.74rem;color:#666;line-height:1.6;padding-bottom:.5rem;display:none}
+.ham-faq-item.open .ham-faq-a{display:block}
+.ham-faq-item.open .ham-faq-arrow{transform:rotate(180deg)}
+.ham-faq-divider{border:none;border-top:.5px solid #f0ebe5;margin:.1rem 0}
+.ham-ig{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#5a4a3a;font-size:.82rem;font-weight:500;padding:.3rem 0;transition:color .15s}
+.ham-ig:hover{color:#8b7355}
+
 /* ── MOBILE ── */
 @media(max-width:768px){
  .filter-block{display:none}
@@ -164,6 +195,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  .header-inner{gap:.5rem;flex-wrap:nowrap}
  .header-carousel{display:none}
  .faq-btn{display:none}
+ .ham-btn{display:flex}
  .grid{column-count:1;column-gap:.5rem}
  .grid-wrap{padding:0}
  .product-details{padding:.6rem .65rem .75rem}
@@ -399,6 +431,114 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  </div>
  </div>
  </div>
+
+ <!-- Hamburger button (mobile only) -->
+ <button class="ham-btn" onclick="openHamburger()" aria-label="Menu">
+   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b7355" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+ </button>
+
+ </div><!-- /header-inner -->
+</div><!-- /header -->
+
+<!-- Hamburger overlay -->
+<div class="ham-overlay" id="hamOverlay" onclick="closeHamburger()"></div>
+
+<!-- Hamburger drawer -->
+<div class="ham-drawer" id="hamDrawer">
+ <div class="ham-head">
+   <span class="ham-head-title">Little Basics</span>
+   <button class="ham-close" onclick="closeHamburger()">✕</button>
+ </div>
+ <div class="ham-body">
+
+   <!-- Bundle pricing -->
+   <div class="ham-section">
+     <div class="ham-section-label">🎁 Bundle Pricing</div>
+     <div class="ham-info-row">
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+       <span><strong>5+ items</strong> = bundle pricing automatically applied</span>
+     </div>
+     <div class="ham-info-row">
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+       <span>Mix &amp; match any styles — bundle price shown on each card</span>
+     </div>
+   </div>
+
+   <!-- How to order -->
+   <div class="ham-section">
+     <div class="ham-section-label">📦 How to Order</div>
+     <div class="ham-steps">
+       <div class="ham-step"><div class="ham-step-num">1</div><div class="ham-step-text">Pick your size &amp; color</div></div>
+       <div class="ham-step"><div class="ham-step-num">2</div><div class="ham-step-text">Add to bag</div></div>
+       <div class="ham-step"><div class="ham-step-num">3</div><div class="ham-step-text">Submit order draft</div></div>
+       <div class="ham-step"><div class="ham-step-num">4</div><div class="ham-step-text">We confirm &amp; send payment details via DM</div></div>
+     </div>
+   </div>
+
+   <!-- Info -->
+   <div class="ham-section">
+     <div class="ham-section-label">📍 Info</div>
+     <div class="ham-info-row">
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+       <span>Local pickup · Culver City, LA</span>
+     </div>
+     <div class="ham-info-row">
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+       <span>Shipping available nationwide</span>
+     </div>
+     <a class="ham-ig" href="https://www.instagram.com/little_basics_la/" target="_blank">
+       <svg class="ig-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/></svg>
+       @little_basics_la
+     </a>
+   </div>
+
+   <!-- FAQ -->
+   <div class="ham-section">
+     <div class="ham-section-label">❓ FAQ</div>
+
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">How do I place an order? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">Browse, add items to your bag by selecting size and color, then hit "Submit Order Draft." We'll confirm availability and send payment details via DM.</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">What is the bundle price? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">Add 5+ items and the bundle price automatically applies to eligible items. The bundle price is shown on each product card. Mix and match any styles!</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">Do you have a size chart? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">No — but for good reason. Every child is unique. We offer a measuring service upon request, using the actual items you'll receive.</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">Can I pick up locally? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">Yes! In-person viewing Mon–Fri, 10am–3pm on most days. Contact-free pickup available 24/7. Select "Local Pickup" in your bag and we'll coordinate via DM.</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">How does shipping work? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">We ship across the US. Estimated shipping is calculated in your bag by ZIP code. CA orders typically arrive in 2–4 days. All shipped orders include tracking!</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">What payment do you accept? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">Venmo, Zelle, PayPal, and cash (local pickup). Payment details are sent after we confirm your order.</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">Returns &amp; exchanges? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">Accepted within 2 weeks of purchase for unused items. Buyers cover return shipping. DM us if you have an issue — we'll work it out!</div>
+     </div>
+     <hr class="ham-faq-divider">
+     <div class="ham-faq-item">
+       <div class="ham-faq-q" onclick="toggleHamFAQ(this)">Why no direct checkout? <span class="ham-faq-arrow">▾</span></div>
+       <div class="ham-faq-a">Manual confirmation means no surprise cancellations, and skipping platform fees keeps prices honest for you. That one extra DM step is worth it!</div>
+     </div>
+   </div>
+
+ </div>
+</div>
 
  <!-- Desktop filters (hidden — replaced by sidebar) -->
  <div class="filter-block" id="desktopFilters" style="display:none">
@@ -1966,6 +2106,26 @@ function startCarousel(){
 }
 
 /* ── FAQ ── */
+/* ── HAMBURGER MENU ── */
+function openHamburger(){
+  document.getElementById('hamDrawer').classList.add('open');
+  document.getElementById('hamOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeHamburger(){
+  document.getElementById('hamDrawer').classList.remove('open');
+  document.getElementById('hamOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function toggleHamFAQ(qEl){
+  const item=qEl.closest('.ham-faq-item');
+  // Close others
+  document.querySelectorAll('.ham-faq-item.open').forEach(el=>{ if(el!==item) el.classList.remove('open'); });
+  item.classList.toggle('open');
+}
+// Close hamburger on Escape
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeHamburger(); });
+
 function toggleFAQ(){
  const panel = document.getElementById('faqPanel');
  const btn = document.getElementById('faqBtn');
