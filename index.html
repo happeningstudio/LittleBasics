@@ -186,11 +186,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
 .ham-ig{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#5a4a3a;font-size:.82rem;font-weight:500;padding:.3rem 0;transition:color .15s}
 .ham-ig:hover{color:#8b7355}
 
+/* Mobile header right group — hidden on desktop */
+.header-mobile-right{display:none;align-items:center;gap:.35rem;margin-left:auto;flex-shrink:0}
+.header-bag-btn{font-size:.78rem}
+.header-filter-btn{padding:.38rem .6rem;font-size:.78rem}
+
 /* ── MOBILE ── */
 @media(max-width:768px){
  .filter-block{display:none}
- .sidebar-filters{display:none} /* sidebar hidden on mobile — use drawer */
- .mobile-filter-btn{display:flex}
+ .sidebar-filters{display:none}
+ /* hide original bag+filter from results bar on mobile */
+ .mobile-filter-btn:not(.header-filter-btn){display:none}
+ .bag-btn:not(.header-bag-btn){display:none}
+ /* show header right group */
+ .header-mobile-right{display:flex}
  .page-body{padding:.4rem .6rem 2rem;gap:0}
  .header-inner{gap:.5rem;flex-wrap:nowrap}
  .header-carousel{display:none}
@@ -201,8 +210,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  .product-details{padding:.6rem .65rem .75rem}
  .product-name{font-size:.82rem}
  .product-price,.price-now{font-size:.9rem}
- /* bundle-price visible on mobile */
- /* product-material visible on mobile */
 }
 @media(max-width:420px){
  .grid{column-count:1}
@@ -432,10 +439,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  </div>
  </div>
 
- <!-- Hamburger button (mobile only) -->
- <button class="ham-btn" onclick="openHamburger()" aria-label="Menu">
-   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b7355" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
- </button>
+ <!-- Mobile-only controls in header (bag + filter + hamburger) -->
+ <div class="header-mobile-right">
+   <button class="bag-btn header-bag-btn" onclick="openBag()">
+     Bag (<span id="bagCountHeader">0</span>)
+   </button>
+   <button class="mobile-filter-btn header-filter-btn" id="mobileFilterBtnHeader" onclick="toggleMobileFilters()">
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+     Filter
+   </button>
+   <button class="ham-btn" onclick="openHamburger()" aria-label="Menu">
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b7355" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+   </button>
+ </div>
 
  </div><!-- /header-inner -->
 </div><!-- /header -->
@@ -1043,12 +1059,16 @@ function setSize(btn){
 /* ── MOBILE DRAWER ── */
 function toggleMobileFilters(){
  const drawer = document.getElementById('mobileDrawer');
- const btn = document.getElementById('mobileFilterBtn');
  const open = drawer.classList.toggle('open');
- btn.classList.toggle('open', open);
- btn.innerHTML = open
- ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Close'
- : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Filter';
+ // Update both filter buttons (results bar + header)
+ ['mobileFilterBtn','mobileFilterBtnHeader'].forEach(id=>{
+   const btn = document.getElementById(id);
+   if(!btn) return;
+   btn.classList.toggle('open', open);
+   btn.innerHTML = open
+     ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Close'
+     : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Filter';
+ });
 }
 
 /* ── RENDER ── */
@@ -1861,8 +1881,11 @@ function updateSubmitBtn(){
 }
 
 function updateBagCount(){
+ const n = bag.length;
  const badge = document.getElementById('bagCount');
- if(badge) badge.textContent = bag.length;
+ if(badge) badge.textContent = n;
+ const badgeH = document.getElementById('bagCountHeader');
+ if(badgeH) badgeH.textContent = n;
 }
 
 function updateBagTotal(){
