@@ -196,10 +196,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  .filter-block{display:none}
  .sidebar-filters{display:none}
  /* hide original bag+filter from results bar on mobile */
- .mobile-filter-btn:not(.header-filter-btn){display:none}
+ #mobileFilterBtn{display:none}
  .bag-btn:not(.header-bag-btn){display:none}
  /* show header right group */
  .header-mobile-right{display:flex}
+ /* force header filter btn visible */
+ .header-filter-btn{display:flex!important}
  .page-body{padding:.4rem .6rem 2rem;gap:0}
  .header-inner{gap:.5rem;flex-wrap:nowrap}
  .header-carousel{display:none}
