@@ -246,7 +246,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
 .bag-head{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border-bottom:1px solid #e5e5e5;flex-shrink:0}
 .bag-head h3{font-size:1rem;font-weight:600;color:#221c13}
 .bag-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:#aaa;padding:.2rem}
-.bag-items{flex:1;overflow-y:auto;padding:.75rem 1rem}
+.bag-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.bag-items{padding:.75rem 1rem}
 .bag-empty{text-align:center;padding:3rem 1rem;color:#bbb;font-size:.85rem}
 .bag-item{display:flex;gap:.65rem;padding:.65rem 0;border-bottom:.5px solid #f0ebe5}
 .bag-item:last-child{border-bottom:none}
@@ -275,7 +276,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
 .bag-zip:focus{outline:none;border-color:#8b7355}
 
 /* Footer */
-.bag-footer{padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));border-top:1px solid #e5e5e5;flex-shrink:0;max-height:55dvh;overflow-y:auto}
+.bag-footer{padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom,0px));border-top:1px solid #e5e5e5;flex-shrink:0;background:#fff;box-shadow:0 -4px 12px rgba(0,0,0,.05)}
+@media(max-height:760px){.bag-note{display:none}.bag-footer .bag-total-row{margin-bottom:.15rem}}
 .bag-subtotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem}
 .bag-subtotal-label{font-size:.78rem;color:#aaa}
 .bag-subtotal-val{font-size:1.1rem;font-weight:700;color:#221c13}
@@ -724,6 +726,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
    <button class="bag-close" onclick="closeBag()">✕</button>
  </div>
  </div>
+ <div class="bag-scroll" id="bagScroll">
  <div style="padding:.6rem 1rem .5rem;border-bottom:1px solid #e5e5e5;flex-shrink:0">
   <div style="font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#bbb;margin-bottom:.5rem">How can we reach you? <span style="color:#c0392b">*</span></div>
 
@@ -777,6 +780,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  </div>
  </div>
  </div>
+ </div><!-- /bag-scroll -->
  <div class="bag-footer">
  <div class="bag-total-row">
  <span class="bag-subtotal-label">Items subtotal</span>
@@ -794,7 +798,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
  <span class="bag-subtotal-label">Total</span>
  <span class="bag-subtotal-val" id="bagGrandTotal">$0.00</span>
  </div>
- <div style="font-size:.72rem;color:#8b7355;text-align:center;line-height:1.5;margin-bottom:.5rem;padding:.4rem .5rem;background:#faf6f2;border-radius:.4rem;border:1px solid #e8ddd4">
+ <div class="bag-note" style="font-size:.72rem;color:#8b7355;text-align:center;line-height:1.5;margin-bottom:.5rem;padding:.4rem .5rem;background:#faf6f2;border-radius:.4rem;border:1px solid #e8ddd4">
  Let us know what you need — we'll check inventory and finalize your order.
  </div>
  <button class="bag-submit" id="bagSubmit" onclick="submitBag()" disabled>Submit Order Draft</button>
@@ -1878,8 +1882,15 @@ function updateSubmitBtn(){
  const contact = document.getElementById('bagContact')?.value.trim()||'';
  const contactInput = document.getElementById('bagContactInput')?.value.trim()||'';
  const btn = document.getElementById('bagSubmit');
- // Need: items in bag + a name or handle + some contact info
- if(btn) btn.disabled = !bag.length || (!name && !handle && !contactInput);
+ // Enabled whenever there are items; submitBag() checks name/contact and scrolls to what is missing
+ if(btn){
+   if(bag.length && btn.dataset.sent==='1'){
+     // a new order is being started after a sent one
+     btn.dataset.sent=''; btn.textContent='Submit Order Draft'; btn.style.background='';
+     const c=document.getElementById('bagConfirm'); if(c) c.style.display='none';
+   }
+   btn.disabled = !bag.length;
+ }
 }
 
 function updateBagCount(){
@@ -1964,12 +1975,15 @@ async function submitBag(){
  const contactInput = document.getElementById('bagContactInput')?.value.trim()||'';
  // Accept either a handle (Instagram/FB) or contact (email)
  const hasContact = customerHandle || customerContact || contactInput;
- if(!customerName && !hasContact){
+ const focusField = id => { const el=document.getElementById(id); if(el){ el.scrollIntoView({block:'center',behavior:'smooth'}); try{el.focus({preventScroll:true});}catch(e){} el.style.borderColor='#c0392b'; setTimeout(()=>{el.style.borderColor='';},2500);} };
+ if(!customerName){
    _submitting = false;
-   alert('Please enter your name and how we can reach you.'); return;
+   focusField('bagCustomerName');
+   alert('Please enter your name.'); return;
  }
  if(!hasContact){
    _submitting = false;
+   focusField('bagContactInput');
    alert('Please enter your Instagram handle, Facebook name, or email so we can reach you.'); return;
  }
  // Disable button immediately to prevent double-tap
@@ -1989,6 +2003,7 @@ async function submitBag(){
  if(fulfillment==='shipping' && (!addr1 || !city || !state || !zip)){
  _submitting = false;
  if(submitBtn){ submitBtn.disabled = false; submitBtn.textContent = 'Submit Order Draft'; }
+ focusField(!addr1?'bagAddr1':!city?'bagCity':!state?'bagState':'bagZip');
  alert('Please fill in your full shipping address.');
  return;
  }
@@ -2042,6 +2057,7 @@ async function submitBag(){
  try { await sendNtfyNotification(contactLine, bag.length, (total+shipFee).toFixed(2), fulfillment); } catch(e){}
 
  // Post to Google Sheet as pending order — flat row format that Apps Script understands
+ let sheetFailed = false;
  try {
  const pendingRow = [
  new Date().toISOString(), // timestamp
@@ -2063,13 +2079,17 @@ async function submitBag(){
  method: 'POST',
  body: JSON.stringify({ action:'append', tab:'PendingOrders', row: pendingRow })
  });
- } catch(e){ console.log('Sheet post failed silently', e); }
+ } catch(e){ sheetFailed = true; console.log('Sheet post failed', e); }
 
  // Show confirmation + clear bag
  const confirmEl = document.getElementById('bagConfirm');
  if(confirmEl){
  confirmEl.style.display = 'block';
- confirmEl.innerHTML = `
+ confirmEl.innerHTML = sheetFailed ? `
+ <div style="font-size:.88rem;font-weight:700;color:#b84040;margin-bottom:.4rem">We couldn't send your order automatically</div>
+ <div style="font-size:.76rem;color:#555;line-height:1.55;margin-bottom:.5rem">Please copy your order below and DM it to <strong>@little_basics_la</strong> on Instagram so we can confirm it.</div>
+ <textarea id="bagFallbackMsg" readonly style="width:100%;height:110px;font-size:.7rem;font-family:inherit;border:1px solid #d4c5b9;border-radius:.4rem;padding:.4rem;box-sizing:border-box"></textarea>
+ <button type="button" onclick="(function(){const t=document.getElementById('bagFallbackMsg');t.select();try{document.execCommand('copy');}catch(e){}})()" style="margin-top:.4rem;padding:.4rem .8rem;border:1px solid #8b7355;border-radius:.4rem;background:#fff;color:#8b7355;font-size:.75rem;cursor:pointer;font-family:inherit">Copy order</button>` : `
  <div style="font-size:1.4rem;margin-bottom:.4rem">🌿</div>
  <div style="font-size:.88rem;font-weight:700;color:#3a2e24;margin-bottom:.5rem">Order received!</div>
  <div style="font-size:.78rem;color:#555;line-height:1.65;background:#f5f1ed;border-radius:.5rem;padding:.65rem .75rem;margin-bottom:.5rem">
@@ -2078,12 +2098,19 @@ async function submitBag(){
    so we can match your order and confirm faster!
  </div>
  <div style="font-size:.7rem;color:#aaa">We'll review your order and get back to you shortly.</div>`;
+ const fb = document.getElementById('bagFallbackMsg'); if(fb) fb.value = msg;
  }
- // Disable submit to prevent double submission
+ // Clear the bag so the same order can't be sent twice, then lock the button until a new order is started
  _submitting = false;
- document.getElementById('bagSubmit').disabled = true;
- document.getElementById('bagSubmit').textContent = 'Order Submitted';
- document.getElementById('bagSubmit').style.background = '#5a4a3a';
+ bag = [];
+ updateBagCount();
+ renderBag();
+ const sb = document.getElementById('bagSubmit');
+ sb.disabled = true;
+ sb.dataset.sent = '1';
+ sb.textContent = sheetFailed ? 'Not sent — copy order above' : 'Order Submitted';
+ sb.style.background = '#5a4a3a';
+ if(confirmEl) confirmEl.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
 /* Keep reference to flat sheet products for color/variant lookup */
@@ -2100,22 +2127,16 @@ async function sendNtfyNotification(contactLine, itemCount, total, fulfillment){
  itemCount + ' item' + (itemCount!==1?'s':'') + ' · $' + total,
  fulfillment==='pickup' ? ' Local Pickup' : ' Shipping'
  ].join('\n');
+ // Title/priority/tags go in the URL as query params (custom headers get stripped from no-cors
+ // requests). The message itself is the POST body, the same way ntfy documents it.
+ const qs = new URLSearchParams({ title: 'New LB Order', priority: '4', tags: 'shopping_bags' });
+ const url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + qs.toString();
  try {
- // Use no-cors so browser doesn't block — ntfy.sh accepts this
- await fetch('https://ntfy.sh/' + NTFY_TOPIC, {
- method: 'POST',
- mode: 'no-cors',
- headers: {
- 'Content-Type': 'text/plain',
- 'Title': 'New LB Order',
- 'Priority': 'high',
- 'Tags': 'shopping_bags'
- },
- body
- });
+ await fetch(url, { method:'POST', mode:'no-cors', keepalive:true, cache:'no-store', headers:{'Content-Type':'text/plain'}, body });
  console.log('ntfy notification sent');
  } catch(e){
- console.warn('ntfy notification failed:', e);
+ console.warn('ntfy fetch failed, trying sendBeacon:', e);
+ try { navigator.sendBeacon(url, body); } catch(e2){ console.warn('ntfy beacon failed:', e2); }
  }
 }
 /* ── CAROUSEL ── */
