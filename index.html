@@ -2054,7 +2054,7 @@ async function submitBag(){
  // Show confirmation — no clipboard needed
 
  // Fire ntfy FIRST — before anything else can fail
- try { await sendNtfyNotification(contactLine, bag.length, (total+shipFee).toFixed(2), fulfillment); } catch(e){}
+ // order alert is sent by the Apps Script (email)
 
  // Post to Google Sheet as pending order — flat row format that Apps Script understands
  let sheetFailed = false;
