@@ -731,7 +731,7 @@ function doPost(e) {
     <button class="btn sm draft-btn" onclick="toggleDraftsDrawer()" title="Saved Drafts">
       📝 Drafts<span class="draft-badge" id="draftBadge"></span>
     </button>
-    <button class="btn sm" onclick="saveDraft()">💾 Save Draft</button>
+    <button class="btn sm" onclick="saveDraft(false)">💾 Save Draft</button>
     <button class="btn sm" onclick="exportJSON()" title="Download all data as backup file">⬇ Export</button>
     <label class="btn sm" style="cursor:pointer" title="Restore from backup file">⬆ Import<input type="file" accept=".json" onchange="importJSON(event)" style="display:none"></label>
     <button class="btn sm" onclick="showSetup()">⚙ Sync</button>
@@ -1109,7 +1109,7 @@ function doPost(e) {
   </div>
   <div class="drafts-list" id="draftsList"></div>
   <div class="drafts-footer">
-    <button class="btn primary sm" style="width:100%" onclick="saveDraft()">💾 Save Current as Draft</button>
+    <button class="btn primary sm" style="width:100%" onclick="saveDraft(false)">💾 Save Current as Draft</button>
     <div class="draft-autosave-note">Auto-saves every 3 min if items in order</div>
   </div>
 </div>
@@ -2021,6 +2021,8 @@ async function copyAndSave(){
 }
 
 function clearOrder(){
+  _activeDraftId=null;
+  document.getElementById('draftRestoreBar')?.classList.remove('on');
   Object.keys(order).forEach(k=>delete order[k]);
   ['fName','fAddress','fTracking','fShipIn','fShipOut','fFee','fTax','fWholesale','fZip','fNotes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('fDate').value=(()=>{ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); })();
@@ -3548,7 +3550,7 @@ function restoreFields(fields){
   const pm=document.getElementById('fPayment'); if(pm) pm.value=fields.payment||'Venmo';
 }
 
-function saveDraft(){
+function saveDraft(forceOverwrite){
   const entries = Object.entries(order).filter(([,q])=>q>0);
   const fields = draftFields();
   const customerName = fields.name||'Unnamed order';
@@ -3559,6 +3561,12 @@ function saveDraft(){
     return;
   }
 
+  // Only overwrite the active draft if it's still the same customer; otherwise save as a new draft
+  let activeD = _activeDraftId ? drafts.find(d=>d.id===_activeDraftId) : null;
+  if(!forceOverwrite && activeD && fields.name && activeD.name && activeD.name!=='Unnamed order'
+     && fields.name.trim().toLowerCase()!==activeD.name.trim().toLowerCase()){
+    _activeDraftId = null; activeD = null;
+  }
   const id = _activeDraftId || ('draft_'+Date.now());
   const existing = drafts.find(d=>d.id===id);
 
@@ -3661,7 +3669,7 @@ function renderDraftsList(){
 function saveDraftOver(id, e){
   e.stopPropagation();
   _activeDraftId = id;
-  saveDraft();
+  saveDraft(true); // explicit Update button: always overwrite that draft
 }
 
 function updateDraftBadge(){
