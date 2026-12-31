@@ -407,7 +407,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
 
  <div class="faq-item">
  <div class="faq-q" onclick="toggleFAQItem(this)">How does shipping work? <span class="faq-arrow">▾</span></div>
- <div class="faq-a">We ship across the US. Estimated shipping is calculated in your bag based on your ZIP code. California orders typically arrive in 2–4 days. Final shipping cost is confirmed when we finalize your order. All shipped orders include tracking!</div>
+ <div class="faq-a">We ship across the US. Estimated shipping is calculated in your bag based on your ZIP code and order size: $8–11 for 1–5 items and $11–15 for 6+ items. Actual postage varies by package weight and destination; final shipping is confirmed when we finalize your order. All shipped orders include tracking!</div>
  </div>
 
  <div class="faq-item">
@@ -538,7 +538,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica','Arial'
      <hr class="ham-faq-divider">
      <div class="ham-faq-item">
        <div class="ham-faq-q" onclick="toggleHamFAQ(this)">How does shipping work? <span class="ham-faq-arrow">▾</span></div>
-       <div class="ham-faq-a">We ship across the US. Estimated shipping is calculated in your bag by ZIP code. CA orders typically arrive in 2–4 days. All shipped orders include tracking!</div>
+       <div class="ham-faq-a">We ship across the US. Estimated shipping is calculated in your bag by ZIP code and order size: $8–11 for 1–5 items and $11–15 for 6+ items. Actual postage varies by package weight and destination. All shipped orders include tracking!</div>
      </div>
      <hr class="ham-faq-divider">
      <div class="ham-faq-item">
@@ -1494,12 +1494,14 @@ function getShippingFee(zip, itemCount){
  const zone = getZipZone(zip);
  if(!zone) return null;
 
- // [CA, West, Rest of US]
+ // Estimated USPS Ground Advantage shipping, adjusted for the Jan. 17, 2027
+ // commercial price change and 11% fuel surcharge. [CA, West, Rest of US]
+ // These are customer-facing estimates by order size, not live postage quotes.
  let tier;
- if(itemCount <= 4) tier = [8, 9, 10];
- else if(itemCount <= 7) tier = [9, 10, 11];
- else if(itemCount <= 10) tier = [10, 11, 12];
- else tier = [12, 13, 14];
+ if(itemCount <= 5) tier = [8, 9, 11];
+ else if(itemCount <= 7) tier = [11, 12, 13];
+ else if(itemCount <= 10) tier = [12, 13, 14];
+ else tier = [13, 14, 15];
 
  const zoneIdx = {ca:0, west:1, us:2}[zone];
  return { fee: tier[zoneIdx], zone };
